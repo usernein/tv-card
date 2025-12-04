@@ -21,6 +21,41 @@ const LitElement = Object.getPrototypeOf(
 );
 const html = LitElement.prototype.html;
 
+// Translations for editor
+const editorTranslations = {
+  "en": {
+    "name": "Name (Optional)",
+    "entity": "Entity",
+    "remote": "Remote (Optional)",
+    "theme": "Theme (Optional)",
+    "roku_tv": "Roku TV?",
+    "yaml_hint": "Use the YAML editor if you need to specify custom services"
+  },
+  "tr": {
+    "name": "Ad (İsteğe Bağlı)",
+    "entity": "Varlık",
+    "remote": "Uzaktan Kumanda (İsteğe Bağlı)",
+    "theme": "Tema (İsteğe Bağlı)",
+    "roku_tv": "Roku TV?",
+    "yaml_hint": "Özel servisler belirtmek için YAML editörünü kullanın"
+  }
+};
+
+// Helper function to get current language for editor
+function getEditorLanguage(hass) {
+  if (!hass) return "en";
+  const lang = hass.selectedLanguage || hass.language || "en";
+  const langCode = lang.substring(0, 2).toLowerCase();
+  return editorTranslations[langCode] ? langCode : "en";
+}
+
+// Helper function to get editor translation
+function te(hass, key) {
+  const lang = getEditorLanguage(hass);
+  const langData = editorTranslations[lang] || editorTranslations["en"];
+  return langData[key] || editorTranslations["en"][key] || key;
+}
+
 export class TVCardEditor extends LitElement {
   setConfig(config) {
     this._config = config;
@@ -73,13 +108,13 @@ export class TVCardEditor extends LitElement {
       <div class="card-config">
         <div class="side-by-side">
           <paper-input
-            label="Name (Optional)"
+            label="${te(this.hass, "name")}"
             .value="${this._name}"
             .configValue="${"name"}"
             @value-changed="${this._valueChanged}"
           ></paper-input>
           <paper-dropdown-menu
-            label="Entity"
+            label="${te(this.hass, "entity")}"
             @value-changed="${this._valueChanged}"
             .configValue="${"entity"}"
           >
@@ -99,7 +134,7 @@ export class TVCardEditor extends LitElement {
         </div>
         <div class="side-by-side">
           <paper-dropdown-menu
-            label="Remote (Optional)"
+            label="${te(this.hass, "remote")}"
             @value-changed="${this._valueChanged}"
             .configValue="${"remote"}"
           >
@@ -118,7 +153,7 @@ export class TVCardEditor extends LitElement {
           </paper-dropdown-menu>
 
           <paper-dropdown-menu
-            label="Theme (Optional)"
+            label="${te(this.hass, "theme")}"
             @value-changed="${this._valueChanged}"
             .configValue="${"theme"}"
           >
@@ -139,10 +174,10 @@ export class TVCardEditor extends LitElement {
             ?checked="${this._tv !== false}"
             .configValue="${"tv"}"
             @change="${this._valueChanged}"
-            >Roku TV?</paper-toggle-button
+            >${te(this.hass, "roku_tv")}</paper-toggle-button
           >
         </div>
-        <div>Use the YAML editor if you need to specify custom services</div>
+        <div>${te(this.hass, "yaml_hint")}</div>
       </div>
     `;
   }
