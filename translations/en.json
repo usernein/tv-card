@@ -1,0 +1,36 @@
+{
+  "editor": {
+    "name": "Name (Optional)",
+    "entity": "Entity",
+    "remote": "Remote (Optional)",
+    "theme": "Theme (Optional)",
+    "roku_tv": "Roku TV?",
+    "yaml_hint": "Use the YAML editor if you need to specify custom services"
+  },
+  "keys": {
+    "power": "Power",
+    "volume_up": "Volume Up",
+    "volume_down": "Volume Down",
+    "volume_mute": "Mute",
+    "return": "Return",
+    "source": "Source",
+    "info": "Info",
+    "home": "Home",
+    "channel_up": "Channel Up",
+    "channel_down": "Channel Down",
+    "up": "Up",
+    "left": "Left",
+    "enter": "Enter",
+    "right": "Right",
+    "down": "Down",
+    "rewind": "Rewind",
+    "play": "Play",
+    "pause": "Pause",
+    "fast_forward": "Fast Forward"
+  },
+  "sources": {
+    "netflix": "Netflix",
+    "spotify": "Spotify",
+    "youtube": "YouTube"
+  }
+}

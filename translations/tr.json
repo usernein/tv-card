@@ -1,0 +1,36 @@
+{
+  "editor": {
+    "name": "Ad (İsteğe Bağlı)",
+    "entity": "Varlık",
+    "remote": "Uzaktan Kumanda (İsteğe Bağlı)",
+    "theme": "Tema (İsteğe Bağlı)",
+    "roku_tv": "Roku TV?",
+    "yaml_hint": "Özel servisler belirtmek için YAML editörünü kullanın"
+  },
+  "keys": {
+    "power": "Güç",
+    "volume_up": "Ses Aç",
+    "volume_down": "Ses Kıs",
+    "volume_mute": "Sessiz",
+    "return": "Geri",
+    "source": "Kaynak",
+    "info": "Bilgi",
+    "home": "Ana Sayfa",
+    "channel_up": "Kanal Yukarı",
+    "channel_down": "Kanal Aşağı",
+    "up": "Yukarı",
+    "left": "Sol",
+    "enter": "Tamam",
+    "right": "Sağ",
+    "down": "Aşağı",
+    "rewind": "Geri Sar",
+    "play": "Oynat",
+    "pause": "Duraklat",
+    "fast_forward": "İleri Sar"
+  },
+  "sources": {
+    "netflix": "Netflix",
+    "spotify": "Spotify",
+    "youtube": "YouTube"
+  }
+}

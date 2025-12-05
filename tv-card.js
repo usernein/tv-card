@@ -3,6 +3,105 @@ const LitElement = Object.getPrototypeOf(
 );
 const html = LitElement.prototype.html;
 
+// Translations object - embedded for reliability
+const translations = {
+    "en": {
+        "editor": {
+            "name": "Name (Optional)",
+            "entity": "Entity",
+            "remote": "Remote (Optional)",
+            "theme": "Theme (Optional)",
+            "roku_tv": "Roku TV?",
+            "yaml_hint": "Use the YAML editor if you need to specify custom services"
+        },
+        "keys": {
+            "power": "Power",
+            "volume_up": "Volume Up",
+            "volume_down": "Volume Down",
+            "volume_mute": "Mute",
+            "return": "Return",
+            "source": "Source",
+            "info": "Info",
+            "home": "Home",
+            "channel_up": "Channel Up",
+            "channel_down": "Channel Down",
+            "up": "Up",
+            "left": "Left",
+            "enter": "Enter",
+            "right": "Right",
+            "down": "Down",
+            "rewind": "Rewind",
+            "play": "Play",
+            "pause": "Pause",
+            "fast_forward": "Fast Forward"
+        },
+        "sources": {
+            "netflix": "Netflix",
+            "spotify": "Spotify",
+            "youtube": "YouTube"
+        }
+    },
+    "tr": {
+        "editor": {
+            "name": "Ad (İsteğe Bağlı)",
+            "entity": "Varlık",
+            "remote": "Uzaktan Kumanda (İsteğe Bağlı)",
+            "theme": "Tema (İsteğe Bağlı)",
+            "roku_tv": "Roku TV?",
+            "yaml_hint": "Özel servisler belirtmek için YAML editörünü kullanın"
+        },
+        "keys": {
+            "power": "Güç",
+            "volume_up": "Ses Aç",
+            "volume_down": "Ses Kıs",
+            "volume_mute": "Sessiz",
+            "return": "Geri",
+            "source": "Kaynak",
+            "info": "Bilgi",
+            "home": "Ana Sayfa",
+            "channel_up": "Kanal Yukarı",
+            "channel_down": "Kanal Aşağı",
+            "up": "Yukarı",
+            "left": "Sol",
+            "enter": "Tamam",
+            "right": "Sağ",
+            "down": "Aşağı",
+            "rewind": "Geri Sar",
+            "play": "Oynat",
+            "pause": "Duraklat",
+            "fast_forward": "İleri Sar"
+        },
+        "sources": {
+            "netflix": "Netflix",
+            "spotify": "Spotify",
+            "youtube": "YouTube"
+        }
+    }
+};
+
+// Helper function to get current language
+function getLanguage(hass) {
+    if (!hass) return "en";
+    const lang = hass.selectedLanguage || hass.language || "en";
+    // Return language code (first 2 chars) if full locale provided
+    const langCode = lang.substring(0, 2).toLowerCase();
+    return translations[langCode] ? langCode : "en";
+}
+
+// Helper function to get translation
+function t(hass, category, key) {
+    const lang = getLanguage(hass);
+    const langData = translations[lang] || translations["en"];
+    if (langData[category] && langData[category][key]) {
+        return langData[category][key];
+    }
+    // Fallback to English
+    if (translations["en"][category] && translations["en"][category][key]) {
+        return translations["en"][category][key];
+    }
+    return key;
+}
+
 const keys = {
     "power": {"key": "KEY_POWER", "icon": "mdi:power"},
     "volume_up": {"key": "KEY_VOLUP", "icon": "mdi:volume-plus"},
@@ -267,12 +366,14 @@ class TVCardServices extends LitElement {
         let button_info = this.custom_keys[action] || this.custom_sources[action] || keys[action] || sources[action] || {};
         let icon = button_info.icon;
         let custom_svg_path = this.custom_icons[icon];
+        // Get translated title for the button
+        let buttonTitle = t(this._hass, "keys", action) || t(this._hass, "sources", action) || action;
 
         return html`
             <ha-icon-button
                 .action="${action}"
                 @click="${this.handleActionClick}"
-                title="${action}"
+                title="${buttonTitle}"
                 .path="${custom_svg_path ? custom_svg_path : ""}"
                 >
                 <ha-icon
