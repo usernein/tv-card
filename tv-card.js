@@ -54,6 +54,13 @@ class TVCardServices extends LitElement {
         this.holdaction = null;
         this.holdinterval = null;
         this.timer = null;
+
+        // hold-to-repeat state for action buttons (pointer-based)
+        this._pressTimer = null;
+        this._pressInterval = null;
+        this._pressAction = null;
+        this._suppressClick = false;
+        this._suppressClickUntil = 0;
     }
 
     static get properties() {
@@ -245,9 +252,9 @@ class TVCardServices extends LitElement {
         initialY = null;
     }
 
-    handleActionClick(e) {
-        let action = e.currentTarget.action;
+    triggerAction(action) {
         let info = this.custom_keys[action] || this.custom_sources[action] || keys[action] || sources[action];
+        if (!info) return;
 
         if (info.key) {
             this.sendKey(info.key);
@@ -259,6 +266,52 @@ class TVCardServices extends LitElement {
             const [domain, service] = info.service.split(".", 2);
             this._hass.callService(domain, service, info.service_data);
         }
+    }
+
+    stopPress() {
+        clearTimeout(this._pressTimer);
+        clearInterval(this._pressInterval);
+        this._pressTimer = null;
+        this._pressInterval = null;
+        this._pressAction = null;
+    }
+
+    onButtonPointerDown(e) {
+        let action = e.currentTarget.action;
+        let info = this.custom_keys[action] || this.custom_sources[action] || keys[action] || sources[action] || {};
+        if (info.no_hold) return;
+
+        // Fire immediately on press so taps feel responsive, and suppress the
+        // click that follows (it would otherwise double-fire the action).
+        // Keyboard activation fires click without pointer events and still works.
+        this._suppressClick = true;
+        this.triggerAction(action);
+        if (this._config.enable_button_feedback === undefined || this._config.enable_button_feedback) fireEvent(window, "haptic", "light");
+
+        this._pressAction = action;
+        this._pressTimer = setTimeout(() => {
+            this._pressInterval = setInterval(() => {
+                this.triggerAction(this._pressAction);
+            }, this._config.hold_repeat_ms || 250);
+        }, this._config.hold_delay_ms || 500);
+    }
+
+    onButtonPointerUp(e) {
+        this.stopPress();
+        // Bound a short window so the click that follows a pointer press is
+        // suppressed, without letting a stale flag swallow a later click
+        // (e.g. press -> drag off the button -> release leaves no click).
+        this._suppressClickUntil = Date.now() + 350;
+    }
+
+    handleActionClick(e) {
+        if (this._suppressClick && Date.now() < this._suppressClickUntil) {
+            this._suppressClick = false;
+            return;
+        }
+        this._suppressClick = false;
+        let action = e.currentTarget.action;
+        this.triggerAction(action);
 
         if (this._config.enable_button_feedback === undefined || this._config.enable_button_feedback) fireEvent(window, "haptic", "light");
     }
@@ -272,6 +325,10 @@ class TVCardServices extends LitElement {
             <ha-icon-button
                 .action="${action}"
                 @click="${this.handleActionClick}"
+                @pointerdown="${this.onButtonPointerDown}"
+                @pointerup="${this.onButtonPointerUp}"
+                @pointerleave="${this.onButtonPointerUp}"
+                @pointercancel="${this.onButtonPointerUp}"
                 title="${action}"
                 .path="${custom_svg_path ? custom_svg_path : ""}"
                 >
