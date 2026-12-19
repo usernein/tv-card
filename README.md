@@ -33,6 +33,8 @@
 | enable_double_click | boolean | **Optional** | Whether a double click on the touchpad should send the key in `double_click_keycode`. Defaults to `true`.
 | double_click_keycode | string | **Optional** | The key for double clicks on the touchpad. Defaults to `KEY_RETURN`
 | enable_button_feedback | boolean | **Optional** | Shall clicks on the buttons return a vibration feedback? Defaults to `true`.
+| hold_delay_ms | number | **Optional** | How long (in ms) a button must be pressed before it starts repeating its action. Defaults to `500`.
+| hold_repeat_ms | number | **Optional** | Delay (in ms) between repeated actions while a button is held. Defaults to `250`.
 | enable_slider_feedback | boolean | **Optional** | Shall the volume slider return a vibration feedback when you slide through it? Defaults to `true`.
 | slider_config | object | **Optional** | Custom configuration for the volume slider. See [slider-card](https://github.com/AnthonMS/my-cards)
 | custom_keys | object | **Optional** | Custom keys for the remote control. Each item is an object that should have `icon` and at least one of the following properties: `key`, `source`, `service`.
@@ -139,6 +141,25 @@ Inside each button you may define `icon` and either `key`, `source` or `service`
 | source | `media_player.select_source(source=source)` | The source to switch to via `media_player.select_source`
 | service | `_hass.callService(domain, service, service_data)` | A string representing service to call. Use the format `domain.service`, e.g. `"light.turn_on"`
 | service_data | passed with `service` | The data to pass to the service. May be an object depending on the service you are using.
+| no_hold | boolean | Set to `true` to disable hold-to-repeat for this button (it will only fire on a single press). Useful for toggle-like actions such as power or mute.
+
+## Hold to repeat
+
+Buttons fire their action immediately when pressed. If you keep a button pressed, the action repeats automatically — handy for volume, channel, and navigation buttons. The repeat starts after `hold_delay_ms` (default `500`) and then fires every `hold_repeat_ms` (default `250`) until you release.
+
+Keyboard activation (Tab + Enter) still fires the action exactly once.
+
+To keep a button from repeating — for example toggle buttons like power or mute, or one-shot actions like `play` — add `no_hold: true` to it:
+
+```yaml
+custom_keys:
+  power:
+    icon: mdi:power
+    service: media_player.toggle
+    service_data:
+      entity_id: media_player.tv
+    no_hold: true
+```
 
 ## Custom icons
 
